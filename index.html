@@ -25,7 +25,7 @@
   h2 { color: #1F4E79; font-size: 20px; margin: 0 0 8px; }
   .card { border: 2px solid #D6E2EF; border-radius: 14px; padding: 14px; margin: 12px 0; }
   .label { display: block; font-size: 15px; color: #555; margin-bottom: 6px; }
-  .sets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   button {
     font: inherit; cursor: pointer; border-radius: 12px; border: 2px solid #1F4E79;
     background: #fff; color: #1F4E79; min-height: 52px; padding: 10px 16px;
@@ -33,9 +33,9 @@
   }
   button:disabled { opacity: .4; cursor: default; }
   button.primary { background: #1F4E79; color: #fff; }
-  button.set { flex: 1 1 28%; font-size: 18px; }
+  button.set { font-size: 15px; padding: 8px 4px; min-height: 46px; white-space: nowrap; }
   button.set.on { background: #1F4E79; color: #fff; }
-  button.tricky { flex: 1 1 100%; }
+  button.tricky { grid-column: 1 / -1; font-size: 16px; }
   .modes { display: flex; gap: 8px; margin-top: 10px; }
   .modes button { flex: 1 1 50%; }
   .modes button.on { background: #1F4E79; color: #fff; }
@@ -78,6 +78,11 @@
   .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 8px; flex-wrap: wrap; }
   .footer button { min-height: 44px; font-size: 15px; border-color: #9FB3C8; color: #555; }
   .footer .brand { color: #777; font-size: 14px; }
+  .wordpic {
+    display: block; width: 100%; max-width: 300px; max-height: 170px; aspect-ratio: 16 / 10;
+    object-fit: cover; margin: 6px auto 8px; border-radius: 12px;
+    border: 2px solid #D6E2EF; background: #F4F8FC;
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -89,7 +94,7 @@
       <div class="brand-name">Mister Quý English Classes</div>
     </div>
     <h1>Stage 1 Spelling Bee Practice</h1>
-    <p class="sub">50 words across Sets A–E for winter-break practice.</p>
+    <p class="sub">100 words across Sets A–J for winter-break practice.</p>
   </header>
 
   <div class="card">
@@ -105,6 +110,7 @@
   <div class="card" id="studyCard">
     <h2 id="studyTitle">Study</h2>
     <p class="count" id="studyCount"></p>
+    <img class="wordpic" id="studyPic" alt="" hidden>
     <div class="bigword" id="studyWord"></div>
     <p class="sentence" id="studySentence"></p>
     <button type="button" class="primary listen" id="studyListen">Listen</button>
@@ -120,6 +126,7 @@
   <div class="card" id="practiceCard" hidden>
     <h2 id="practiceTitle">Practice</h2>
     <p class="count" id="practiceCount"></p>
+    <img class="wordpic" id="practicePic" alt="" hidden>
     <p class="sentence" style="text-align:left">Press Listen, then spell the word.</p>
     <button type="button" class="primary listen" id="practiceListen">Listen</button>
 
@@ -172,28 +179,128 @@
 
   var SETS = {
     A: [
-      ["cat", "The cat is black."], ["dog", "The dog can run."], ["sun", "The sun is hot."], ["bed", "I sleep in my bed."], ["hat", "The hat is red."],
-      ["mum", "Mum is happy."], ["dad", "Dad is reading a book."], ["bus", "I go to school by bus."], ["pen", "The pen is blue."], ["ten", "I can count to ten."]
+      ["cat", "The cat is black."],
+      ["dog", "The dog can run."],
+      ["sun", "The sun is hot."],
+      ["bed", "I sleep in my bed."],
+      ["hat", "The hat is red."],
+      ["mum", "Mum is happy."],
+      ["dad", "Dad is reading a book."],
+      ["bus", "I go to school by bus."],
+      ["pen", "The pen is blue."],
+      ["ten", "I can count to ten."]
     ],
     B: [
-      ["cup", "The cup is on the table."], ["map", "The cat has a map."], ["red", "My bag is red."], ["bag", "My bag is big."], ["egg", "The egg is white."],
-      ["bug", "The bug is small."], ["rug", "The rug is on the floor."], ["cap", "I have a blue cap."], ["six", "I am six years old."], ["duck", "The duck is yellow."]
+      ["cup", "The cup is on the table."],
+      ["map", "The cat has a map."],
+      ["red", "My bag is red."],
+      ["bag", "My bag is big."],
+      ["egg", "The egg is white."],
+      ["bug", "The bug is small."],
+      ["rug", "The rug is on the floor."],
+      ["cap", "I have a blue cap."],
+      ["six", "I am six years old."],
+      ["duck", "The duck is yellow."]
     ],
     C: [
-      ["book", "I can read a book."], ["ball", "I can kick the ball."], ["fish", "The fish can swim."], ["frog", "The frog can jump."], ["drum", "I can play the drum."],
-      ["tree", "The tree is tall."], ["green", "The frog is green."], ["bread", "I eat bread for breakfast."], ["apple", "The apple is red."], ["socks", "My socks are white."]
+      ["book", "I can read a book."],
+      ["ball", "I can kick the ball."],
+      ["fish", "The fish can swim."],
+      ["frog", "The frog can jump."],
+      ["drum", "I can play the drum."],
+      ["tree", "The tree is tall."],
+      ["green", "The frog is green."],
+      ["bread", "I eat bread for breakfast."],
+      ["apple", "The apple is red."],
+      ["socks", "My socks are white."]
     ],
     D: [
-      ["shirt", "My shirt is blue."], ["dress", "She is wearing a pink dress."], ["skirt", "The skirt is grey."], ["shoes", "My shoes are black."], ["boots", "The boots are red."],
-      ["jacket", "He is wearing a jacket."], ["puppet", "I can make a puppet."], ["rabbit", "The rabbit can hop."], ["pencil", "My pencil is yellow."], ["circle", "This shape is a circle."]
+      ["shirt", "My shirt is blue."],
+      ["dress", "She is wearing a pink dress."],
+      ["skirt", "The skirt is grey."],
+      ["shoes", "My shoes are black."],
+      ["boots", "The boots are red."],
+      ["jacket", "He is wearing a jacket."],
+      ["puppet", "I can make a puppet."],
+      ["rabbit", "The rabbit can hop."],
+      ["pencil", "My pencil is yellow."],
+      ["circle", "This shape is a circle."]
     ],
     E: [
-      ["glasses", "Grandma has glasses."], ["trousers", "He is wearing green trousers."], ["square", "This shape is a square."], ["triangle", "This shape is a triangle."], ["diamond", "The diamond is gold."],
-      ["scissors", "I cut paper with scissors."], ["rainbow", "She is painting a rainbow."], ["bridge", "The bridge is silver."], ["grandma", "Grandma is happy."], ["shoemaker", "The shoemaker is making shoes."]
+      ["glasses", "Grandma has glasses."],
+      ["trousers", "He is wearing green trousers."],
+      ["square", "This shape is a square."],
+      ["triangle", "This shape is a triangle."],
+      ["diamond", "The diamond is gold."],
+      ["scissors", "I cut paper with scissors."],
+      ["rainbow", "She is painting a rainbow."],
+      ["bridge", "The bridge is silver."],
+      ["grandma", "Grandma is happy."],
+      ["shoemaker", "The shoemaker is making shoes."]
+    ],
+    F: [
+      ["pig", "The pig is pink."],
+      ["car", "The car is fast."],
+      ["desk", "My book is on the desk."],
+      ["blue", "The sky is blue."],
+      ["milk", "I drink milk every day."],
+      ["chair", "Sit on the chair."],
+      ["spoon", "I eat soup with a spoon."],
+      ["white", "The snow is white."],
+      ["yellow", "The sun is yellow."],
+      ["brother", "My brother can run fast."]
+    ],
+    G: [
+      ["hen", "The hen is on the farm."],
+      ["box", "The toys are in the box."],
+      ["door", "Please open the door."],
+      ["pink", "She has a pink hat."],
+      ["rice", "I eat rice for lunch."],
+      ["table", "The cup is on the table."],
+      ["paper", "I draw on the paper."],
+      ["black", "The cat is black."],
+      ["orange", "The carrot is orange."],
+      ["grandpa", "Grandpa is reading a book."]
+    ],
+    H: [
+      ["jet", "The jet can fly high."],
+      ["leg", "He can hop on one leg."],
+      ["hand", "Wave your hand hello."],
+      ["grey", "The elephant is grey."],
+      ["soup", "The soup is hot."],
+      ["ruler", "My ruler is in my bag."],
+      ["mango", "This mango is sweet."],
+      ["brown", "The dog is brown."],
+      ["purple", "My bag is purple."],
+      ["teacher", "The teacher is kind."]
+    ],
+    I: [
+      ["pan", "The pan is hot."],
+      ["arm", "Lift your arm up."],
+      ["foot", "Put the shoe on your foot."],
+      ["tent", "We sleep in a tent."],
+      ["wool", "The sheep has soft wool."],
+      ["clock", "Look at the clock."],
+      ["melon", "The melon is green."],
+      ["sister", "My sister likes to sing."],
+      ["crayon", "I colour with a crayon."],
+      ["banana", "The banana is yellow."]
+    ],
+    J: [
+      ["ant", "The ant is very small."],
+      ["fox", "The fox has a long tail."],
+      ["head", "Put the hat on your head."],
+      ["bike", "I can ride my bike."],
+      ["glue", "I stick paper with glue."],
+      ["train", "The train is very long."],
+      ["water", "I drink clean water."],
+      ["window", "Look out of the window."],
+      ["button", "My coat has a red button."],
+      ["rectangle", "The door is a rectangle."]
     ]
   };
   var NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-  var SET_IDS = ["A", "B", "C", "D", "E"];
+  var SET_IDS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
   var ALL = [];
   SET_IDS.forEach(function (s) {
     SETS[s].forEach(function (pair, i) {
@@ -310,6 +417,21 @@
     }
   }
 
+  /* ---------- word pictures ---------- */
+  function setPic(id, w) {
+    var img = $(id);
+    var src = w ? "img/" + w.word + ".webp" : null;
+    img.onerror = function () { img.hidden = true; };
+    if (src) {
+      if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+      img.alt = "";
+      img.hidden = false;
+    } else {
+      img.removeAttribute("src");
+      img.hidden = true;
+    }
+  }
+
   /* ---------- study ---------- */
   function hideInSentence(sentence, word) {
     return sentence.replace(new RegExp(word, "gi"), "______");
@@ -319,6 +441,7 @@
     $("studyTitle").textContent = "Study · " + setLabel();
     if (!w) return;
     $("studyCount").textContent = "Word " + (index + 1) + " of " + list.length + (pick === "tricky" ? " · from Set " + w.set : "");
+    setPic("studyPic", w);
     var bw = $("studyWord");
     if (showWord) { bw.textContent = w.word; bw.className = "bigword"; }
     else { bw.textContent = w.word.split("").map(function () { return "_"; }).join(" "); bw.className = "bigword hidden"; }
@@ -362,9 +485,11 @@
     $("practiceTitle").textContent = "Practice · " + setLabel();
     if (!w) {
       $("practiceCount").textContent = "";
+      setPic("practicePic", null);
       return;
     }
     $("practiceCount").textContent = "Word " + (index + 1) + " of " + list.length + (pick === "tricky" ? " · from Set " + w.set : "");
+    setPic("practicePic", w);
     $("practicePrev").disabled = index === 0;
     $("practiceNext").disabled = index >= list.length - 1;
     var correct = 0, done = 0;
